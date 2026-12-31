@@ -6322,13 +6322,13 @@ function tcxRender(){
      e.pred.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div></div>';
   h+=tcxGrp(q,e);
   /* 정답 근거 */
-  h+='<div class="tcx-sec ok"><div class="tcx-st">✅ 정답 근거</div>'+e.why.map(w=>
+  h+='<div class="tcx-sec ok"><div class="tcx-st">✅ 정답 근거</div>'+e.why.slice().sort((a,b)=>a[1].localeCompare(b[1])).map(w=>
      '<div class="tcx-row"><div class="tcx-rk">'+(w[0]?'<i>'+esc(w[0])+'</i>':'')+'<b>'+esc(w[1])+'</b></div><div><div class="tcx-w">'+esc(w[2])+' <small>'+esc(w[3])+'</small></div><div class="tcx-r">'+esc(w[4])+'</div></div></div>').join('')+'</div>';
   /* 오답 해부 */
   if(e.trap&&e.trap.length){
-    h+='<div class="tcx-sec ng"><div class="tcx-st">🪤 오답 선지 해부'+(q.type==='SE'?' <small>SE 함정 쌍 주의</small>':'')+'</div>'+e.trap.map(t=>{
+    h+='<div class="tcx-sec ng"><div class="tcx-st">🪤 오답 선지 해부'+(q.type==='SE'?' <small>SE 함정 쌍 주의</small>':'')+'</div>'+e.trap.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(t=>{
       const mine=mySel.includes(t[0])&&!ans.includes(t[0]),pair=/함정 쌍/.test(t[3]);
-      return'<div class="tcx-row'+(mine?' mine':'')+'"><div class="tcx-rk"><b>'+esc(t[0])+'</b></div><div><div class="tcx-w">'+esc(t[1])+' <small>'+esc(t[2])+'</small>'+(pair?'<span class="tcx-pair">함정 쌍</span>':'')+(mine?'<span class="tcx-mine">내가 고른 오답</span>':'')+'</div><div class="tcx-r">'+esc(t[3])+'</div></div></div>';}).join('')+'</div>';
+      return'<div class="tcx-row'+(mine?' mine':'')+'"><div class="tcx-rk"><b>'+esc(t[0])+'</b></div><div><div class="tcx-w">'+esc(t[1])+' <small>'+esc(t[2])+'</small>'+(pair?'<span class="tcx-pair">함정 쌍</span>':'')+(mine?'<span class="tcx-mine">내가 고른 오답</span>':'')+'</div><div class="tcx-r">'+esc(t[3].replace(/\s*—\s*지난번 고른 오답/g,''))+'</div></div></div>';}).join('')+'</div>';
   }
   /* 단어 메모 */
   if(e.words&&e.words.length){
