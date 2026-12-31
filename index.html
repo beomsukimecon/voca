@@ -846,6 +846,10 @@ html.dark .tcx-chm{color:var(--sub)}
 .tcx-gs{font-size:12px;color:#778;margin-right:8px}
 html.dark .tcx-g{background:var(--card);border-color:var(--line)}html.dark .tcx-g.ans{background:#14301f;border-color:#2f7a4f}html.dark .tcx-g.trap{background:#241a36;border-color:#5a4390}html.dark .tcx-g.solo{background:var(--card2,#1f242e)}
 html.dark .tcx-gc{background:var(--card2,#1f242e);border-color:var(--line);color:var(--ink)}html.dark .tcx-gh em{color:var(--ink)}html.dark .tcx-gn,html.dark .tcx-gs{color:var(--sub)}
+.tcx-row.okr .tcx-rk b{background:#3aa766;color:#fff}.tcx-row.ngr .tcx-rk b{background:#fbe2e2;color:#a12b2b}
+.tcx-row.okr{background:#f1faf4;border-radius:8px;padding-left:6px;padding-right:6px}
+.tcx-oktag{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:999px;margin-left:6px;vertical-align:1px;background:#3aa766;color:#fff}
+html.dark .tcx-row.okr{background:#14301f}html.dark .tcx-row.okr .tcx-rk b{background:#2f9a5c}html.dark .tcx-row.ngr .tcx-rk b{background:#4a2222;color:#ffb3b3}
 .tcx-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .tcx-empty{text-align:center;padding:26px 10px;color:var(--muted,#667)}
 .tcx-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
@@ -6321,15 +6325,14 @@ function tcxRender(){
   h+='<div class="tcx-sec"><div class="tcx-st">💭 빈칸 예측 <small>선지 보기 전에 내 말로</small></div><div class="tcx-pred">'+
      e.pred.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div></div>';
   h+=tcxGrp(q,e);
-  /* 정답 근거 */
-  h+='<div class="tcx-sec ok"><div class="tcx-st">✅ 정답 근거</div>'+e.why.slice().sort((a,b)=>a[1].localeCompare(b[1])).map(w=>
-     '<div class="tcx-row"><div class="tcx-rk">'+(w[0]?'<i>'+esc(w[0])+'</i>':'')+'<b>'+esc(w[1])+'</b></div><div><div class="tcx-w">'+esc(w[2])+' <small>'+esc(w[3])+'</small></div><div class="tcx-r">'+esc(w[4])+'</div></div></div>').join('')+'</div>';
-  /* 오답 해부 */
-  if(e.trap&&e.trap.length){
-    h+='<div class="tcx-sec ng"><div class="tcx-st">🪤 오답 선지 해부'+(q.type==='SE'?' <small>SE 함정 쌍 주의</small>':'')+'</div>'+e.trap.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(t=>{
-      const mine=mySel.includes(t[0])&&!ans.includes(t[0]),pair=/함정 쌍/.test(t[3]);
-      return'<div class="tcx-row'+(mine?' mine':'')+'"><div class="tcx-rk"><b>'+esc(t[0])+'</b></div><div><div class="tcx-w">'+esc(t[1])+' <small>'+esc(t[2])+'</small>'+(pair?'<span class="tcx-pair">함정 쌍</span>':'')+(mine?'<span class="tcx-mine">내가 고른 오답</span>':'')+'</div><div class="tcx-r">'+esc(t[3].replace(/\s*—\s*지난번 고른 오답/g,''))+'</div></div></div>';}).join('')+'</div>';
-  }
+  /* 선지 해부 (정답·오답 섞어 알파벳 순) */
+  {const multi=q.type==='TC2'||q.type==='TC3',labOf=k=>multi?['(i)','(ii)','(iii)'][Math.floor((k.charCodeAt(0)-65)/3)]||'':'';
+   const rows=(e.why||[]).map(w=>({k:w[1],ok:1,w:w[2],m:w[3],r:w[4]})).concat((e.trap||[]).map(t=>({k:t[0],ok:0,w:t[1],m:t[2],r:t[3]})));
+   rows.sort((a,b)=>a.k.localeCompare(b.k));
+   h+='<div class="tcx-sec"><div class="tcx-st">🔤 선지 해부 <small>A부터 순서대로 · 초록=정답'+(q.type==='SE'?' · SE 함정 쌍 주의':'')+'</small></div>'+rows.map(o=>{
+     const mine=!o.ok&&mySel.includes(o.k),pair=!o.ok&&/함정 쌍/.test(o.r),L=labOf(o.k);
+     return'<div class="tcx-row '+(o.ok?'okr':'ngr')+(mine?' mine':'')+'"><div class="tcx-rk">'+(L?'<i>'+L+'</i>':'')+'<b>'+esc(o.k)+'</b></div><div><div class="tcx-w">'+esc(o.w)+' <small>'+esc(o.m)+'</small>'+
+       (o.ok?'<span class="tcx-oktag">정답</span>':'')+(pair?'<span class="tcx-pair">함정 쌍</span>':'')+(mine?'<span class="tcx-mine">내가 고른 오답</span>':'')+'</div><div class="tcx-r">'+esc(o.r.replace(/\s*—\s*지난번 고른 오답/g,''))+'</div></div></div>';}).join('')+'</div>';}
   /* 단어 메모 */
   if(e.words&&e.words.length){
     h+='<div class="tcx-sec"><div class="tcx-st">📒 단어 메모</div><div class="tcx-words">'+e.words.map(w=>{
